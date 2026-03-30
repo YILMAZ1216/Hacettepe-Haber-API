@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Hacettepe Haber Servisi</title>
+    <style>
+        /* Genel Stil Ayarları */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f4; margin: 0; padding: 0; }
+        
+        /* Başlık Alanı Stili */
+        .header-banner { 
+            background-color: #bf202f; 
+            color: white; 
+            padding: 40px 20px; 
+            text-align: center; 
+            margin-bottom: 30px; 
+            border-bottom: 5px solid #8b151f;
+        }
+
+        /* Haber Kartları Konteynırı */
+        #haberler-listesi { 
+            display: flex; 
+            flex-wrap: wrap; 
+            justify-content: center; 
+            max-width: 1200px; 
+            margin: 0 auto; 
+        }
+
+        /* Haber Kartı Tasarımı */
+        .haber-kart { 
+            background: white; 
+            width: 300px; 
+            margin: 15px; 
+            border-radius: 12px; 
+            overflow: hidden; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
+            transition: transform 0.3s ease;
+        }
+
+        .haber-kart:hover { transform: translateY(-10px); }
+
+        .haber-kart img { width: 100%; height: 200px; object-fit: cover; }
+        .icerik { padding: 15px; }
+        .baslik { font-size: 1.1em; font-weight: bold; margin-bottom: 10px; color: #333; line-height: 1.3; }
+        .ozet { font-size: 0.85em; color: #666; margin-bottom: 15px; height: 60px; overflow: hidden; }
+        .alt-bilgi { font-size: 0.75em; color: #999; border-top: 1px solid #eee; padding-top: 10px; }
+        
+        /* Link Ayarı */
+        a { text-decoration: none; color: inherit; }
+
+        /* Alt Bilgi (Footer) */
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: #777;
+            background: #fff;
+            margin-top: 50px;
+            border-top: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-banner">
+        <h1 style="margin: 0; font-size: 2.5rem;">Hacettepe Üniversitesi</h1>
+        <h2 style="margin: 10px 0 0; font-weight: 300; opacity: 0.9;">Güncel Araştırma ve Proje Haberleri</h2>
+        <div style="width: 60px; height: 4px; background: white; margin: 20px auto;"></div>
+    </div>
+
+    <div id="haberler-listesi">
+        </div>
+
+    <footer>
+        <p style="margin: 0; color: #333;"><strong>BBY464 Web Servisleri ve Arayüz Tasarımı</strong></p>
+        <p style="margin: 5px 0;">Yılmaz Kabayel - Proje Ödevi</p>
+        <small>Veri Kaynağı: Gazete Hacettepe</small>
+    </footer>
+
+    <script>
+        const api_url = "http://127.0.0.1:5000/api/haberler";
+
+        async function haberleriGetir() {
+            try {
+                const response = await fetch(api_url);
+                const haberler = await response.json();
+                
+                const liste = document.getElementById('haberler-listesi');
+                
+                haberler.forEach(haber => {
+                    const kart = `
+                        <a href="${haber.url}" target="_blank">
+                            <div class="haber-kart">
+                                <img src="${haber.gorsel}" alt="Haber Resmi">
+                                <div class="icerik">
+                                    <div class="baslik">${haber.baslik}</div>
+                                    <div class="ozet">${haber.ozet}</div>
+                                    <div class="alt-bilgi">${haber.yazar} / ${haber.tarih}</div>
+                                </div>
+                            </div>
+                        </a>
+                    `;
+                    liste.innerHTML += kart;
+                });
+            } catch (error) {
+                console.error("Veri çekilirken hata oluştu:", error);
+                document.getElementById('haberler-listesi').innerHTML = "<p>Haberler yüklenirken bir hata oluştu. Lütfen Backend (app.py) çalışıyor mu kontrol edin.</p>";
+            }
+        }
+
+        haberleriGetir();
+    </script>
+</body>
+</html>
